@@ -1,3 +1,15 @@
+#----------------- COLORS -----------------
+RESET = "\033[0m"
+BOLD = "\033[1m"
+
+RED = "\033[31m"
+GREEN = "\033[32m"
+YELLOW = "\033[33m"
+BLUE = "\033[34m"
+MAGENTA = "\033[35m"
+CYAN = "\033[36m"
+
+# --------------- TAX FUNCTION ----------------
 def compute_tax(status, income):
     #Tax brackets for 2009
     brackets = [
@@ -25,49 +37,35 @@ def compute_tax(status, income):
     tax += (income - limits[-1]) * rates[-1]
     return tax
 
-# -------------- SAFE INPUT FUNCTIONS -----------
+# ---------------- HEADER ----------------
+print(f"\n{CYAN}{'='*60}{RESET}")
+print(f"{BOLD}{YELLOW}{'U.S. PERSONAL INCOME TAX CALCULATOR (2009)':^60}{RESET}")
+print(f"{CYAN}{'='*60}{RESET}\n")
 
-def get_status():
-    while True:
-        try:
-            s = int(input("\nEnter filing status:\n"
-                          " 0 - Single\n"
-                          " 1 - Married filing jointly or qualifying widow(er)\n"
-                          " 2 - Married filing separately\n"
-                          " 3 - Head of household\n"
-                          "Your choice: "))
-            if s in [0, 1, 2, 3]:
-                return s
-            else:
-                print("❌ Invalid choice. Enter only 0, 1, 2, or 3.")
-        except ValueError:
-            print("❌ Please enter a number only.")
+# ---------------- GET STATUS ---------------
+print(f"{BLUE}Filing Status Options:{RESET}")
+print(f"{BOLD}{YELLOW} 0{RESET} - Single")
+print(f"{BOLD}{YELLOW} 1{RESET} - Married filing jointly")
+print(f"{BOLD}{YELLOW} 2{RESET} - Married filing separately")
+print(f"{BOLD}{YELLOW} 3{RESET} - Head of household\n")
 
-def get_income():
-    while True:
-        try:
-            inc = float(input("Enter your taxable income: $"))
-            if inc >= 0:
-                return inc
-            else:
-                print("❌ Income cannot be negative.")
-        except ValueError:
-            print("❌ Please enter a valid number (e.g., 50000).")
+status = int(input(f"{MAGENTA}Enter filing status (0-3): {RESET}"))
 
-# ---------------- MAIN PROGRAM ----------------- #
+# ---------------- GET INCOME ----------------
+income = float(input(f"{MAGENTA}Enter your taxable income: ${RESET}"))
 
-print("\n=== U.S. Personal Income Tax Calculator (2009 Rates) ===")
-
-status = get_status()
-income = get_income()
-
+# --------------- CALCULATE ----------------
 tax = compute_tax(status, income)
 
-print("\n----------------------------------------")
-print(f" Filing Status: {status}")
-print(f" Taxable Income: ${income:,.2f}")
-print("----------------------------------------")
-print(f" ➤ Total Tax Owed: ${tax:,.2f}")
-print("----------------------------------------\n")
+# --------------- RESULT ----------------
+print(f"\n{CYAN}{'-'*60}{RESET}")
+print(f"{BOLD}{YELLOW}{' TAX SUMMARY ':^60}{RESET}")
+print(f"{CYAN}{'-'*60}{RESET}")
 
-input("\nPress Enter to exit...")
+print(f"{BLUE} Filing Status: {RESET}{status}")
+print(f"{BLUE} Taxable Income: {RESET}${income:,.2f}")
+print(f"{BLUE} Total Tax Owed: {RESET}{BOLD}{YELLOW}${tax:,.2f}{RESET}")
+
+print(f"{BOLD}{BLUE}{'-'*60}{RESET}\n")
+
+input("Press Enter to exit...")
