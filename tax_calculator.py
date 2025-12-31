@@ -1,71 +1,160 @@
-#----------------- COLORS -----------------
-RESET = "\033[0m"
-BOLD = "\033[1m"
+import tkinter as tk
+from tkinter import messagebox
 
-RED = "\033[31m"
-GREEN = "\033[32m"
-YELLOW = "\033[33m"
-BLUE = "\033[34m"
-MAGENTA = "\033[35m"
-CYAN = "\033[36m"
+# ---------------- Tax Calculation Function ----------------
+def calculate_tax():
+    try:
+        status = status_var.get()
+        income = float(income_entry.get())
 
-# --------------- TAX FUNCTION ----------------
-def compute_tax(status, income):
-    #Tax brackets for 2009
-    brackets = [
-        [8350, 33950, 82250, 171550, 372950],   # 0 - Single
-        [16700, 67900, 137050, 208850, 372950], # 1 - Married jointly
-        [8350, 33950, 68525, 104425, 186475],   # 2 - Married separately
-        [11950, 45500, 117450, 190200, 372950], # 3 - Head of household
-    ]
+        if income < 0:
+            raise ValueError
 
-    rates = [0.10, 0.15, 0.25, 0.28, 0.33, 0.35]
-    limits = brackets[status]
+        if status == 0:  # Single
+            brackets = [
+                (8350, 0.10),
+                (33950, 0.15),
+                (82250, 0.25),
+                (171550, 0.28),
+                (372950, 0.33),
+                (float('inf'), 0.35)
+            ]
 
-    tax = 0
-    previous = 0
+        elif status == 1:  # Married Filing Jointly
+            brackets = [
+                (16700, 0.10),
+                (67900, 0.15),
+                (137050, 0.25),
+                (208850, 0.28),
+                (372950, 0.33),
+                (float('inf'), 0.35)
+            ]
 
-    for i in range(len(limits)):
-        if income > limits[i]:
-            tax += (limits[i] - previous) * rates[i]
-            previous = limits[i]
-        else:
-            tax += (income - previous) * rates[i]
-            return tax
+        elif status == 2:  # Married Filing Separately
+            brackets = [
+                (8350, 0.10),
+                (33950, 0.15),
+                (68525, 0.25),
+                (104425, 0.28),
+                (186475, 0.33),
+                (float('inf'), 0.35)
+            ]
 
-    #income above top bracket
-    tax += (income - limits[-1]) * rates[-1]
-    return tax
+        elif status == 3:  # Head of Household
+            brackets = [
+                (11950, 0.10),
+                (45500, 0.15),
+                (117450, 0.25),
+                (190200, 0.28),
+                (372950, 0.33),
+                (float('inf'), 0.35)
+            ]
 
-# ---------------- HEADER ----------------
-print(f"\n{CYAN}{'='*60}{RESET}")
-print(f"{BOLD}{YELLOW}{'U.S. PERSONAL INCOME TAX CALCULATOR (2009)':^60}{RESET}")
-print(f"{CYAN}{'='*60}{RESET}\n")
+        tax = 0
+        previous = 0
 
-# ---------------- GET STATUS ---------------
-print(f"{BLUE}Filing Status Options:{RESET}")
-print(f"{BOLD}{YELLOW} 0{RESET} - Single")
-print(f"{BOLD}{YELLOW} 1{RESET} - Married filing jointly")
-print(f"{BOLD}{YELLOW} 2{RESET} - Married filing separately")
-print(f"{BOLD}{YELLOW} 3{RESET} - Head of household\n")
+        for limit, rate in brackets:
+            if income > limit:
+                tax += (limit - previous) * rate
+                previous = limit
+            else:
+                tax += (income - previous) * rate
+                break
 
-status = int(input(f"{MAGENTA}Enter filing status (0-3): {RESET}"))
+        result_label.config(
+            text=f"Total Tax Due: ${tax:,.2f}",
+            fg="#C2185B"
+        )
 
-# ---------------- GET INCOME ----------------
-income = float(input(f"{MAGENTA}Enter your taxable income: ${RESET}"))
+    except ValueError:
+        messagebox.showerror("Error", "Please enter a valid income amount")
 
-# --------------- CALCULATE ----------------
-tax = compute_tax(status, income)
+# ---------------- GUI Setup ----------------
+root = tk.Tk()
+root.title("Income Tax Calculator")
+root.geometry("420x420")
+root.configure(bg="white")
+root.resizable(False, False)
 
-# --------------- RESULT ----------------
-print(f"\n{CYAN}{'-'*60}{RESET}")
-print(f"{BOLD}{YELLOW}{' TAX SUMMARY ':^60}{RESET}")
-print(f"{CYAN}{'-'*60}{RESET}")
+# Header
+tk.Label(
+    root,
+    text="2009 US Income Tax Calculator",
+    bg="#F8BBD0",
+    fg="#880E4F",
+    font=("Helvetica", 16, "bold"),
+    pady=15
+).pack(fill="x")
 
-print(f"{BLUE} Filing Status: {RESET}{status}")
-print(f"{BLUE} Taxable Income: {RESET}${income:,.2f}")
-print(f"{BLUE} Total Tax Owed: {RESET}{BOLD}{YELLOW}${tax:,.2f}{RESET}")
+# Filing Status
+tk.Label(
+    root,
+    text="Filing Status",
+    bg="white",
+    fg="#AD1457",
+    font=("Helvetica", 12, "bold"),
+    pady=10
+).pack()
 
-print(f"{BOLD}{BLUE}{'-'*60}{RESET}\n")
+status_var = tk.IntVar(value=0)
 
-input("Press Enter to exit...")
+statuses = [
+    ("Single", 0),
+    ("Married Filing Jointly / Qualifying Widow(er)", 1),
+    ("Married Filing Separately", 2),
+    ("Head of Household", 3)
+]
+
+for text, value in statuses:
+    tk.Radiobutton(
+        root,
+        text=text,
+        variable=status_var,
+        value=value,
+        bg="white",
+        fg="#6A1B9A",
+        selectcolor="#FCE4EC",
+        font=("Helvetica", 10)
+    ).pack(anchor="w", padx=60)
+
+# Income Entry
+tk.Label(
+    root,
+    text="Taxable Income ($)",
+    bg="white",
+    fg="#AD1457",
+    font=("Helvetica", 12, "bold"),
+    pady=10
+).pack()
+
+income_entry = tk.Entry(
+    root,
+    font=("Helvetica", 12),
+    justify="center",
+    width=20,
+    relief="solid"
+)
+income_entry.pack(pady=5)
+
+# Calculate Button
+tk.Button(
+    root,
+    text="Calculate Tax",
+    command=calculate_tax,
+    bg="#EC407A",
+    fg="white",
+    font=("Helvetica", 12, "bold"),
+    width=18,
+    relief="flat"
+).pack(pady=20)
+
+# Result
+result_label = tk.Label(
+    root,
+    text="",
+    bg="white",
+    font=("Helvetica", 14, "bold")
+)
+result_label.pack()
+
+root.mainloop()
